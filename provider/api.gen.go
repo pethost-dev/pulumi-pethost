@@ -8,10 +8,10 @@ import (
 )
 
 // version is the release the provider is, as its schema says.
-const version = "0.3.1"
+const version = "0.3.2"
 
 // userAgent says on every call which client calls, and of which release.
-const userAgent = "pulumi-pethost/0.3.1"
+const userAgent = "pulumi-pethost/0.3.2"
 
 // defaultURL is where the API is served when the provider's configuration names no other.
 const defaultURL = "https://console.pethost.dev"
@@ -39,8 +39,7 @@ const (
 	movedToField   protoreflect.Name = "workspace_id"
 )
 
-// movedDetail is the error detail of a call to a workspace a resource moved out of; nil = the API
-// has none, and no resource is made in a workspace.
+// movedDetail is the error detail of a call to a workspace a resource moved out of.
 var movedDetail = service.ParentFile().Messages().ByName("ProjectMoved")
 
 // The values of an Operation's status the provider tells apart, without their prefix.

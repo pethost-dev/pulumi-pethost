@@ -20,7 +20,7 @@ import (
 // madeIn are a create's inputs with the workspace it goes to: its own, else the configuration's,
 // which the state then keeps, so that a later step goes there though the configuration changed.
 func (s *server) madeIn(r *resource, inputs property.Map) property.Map {
-	if r.workspace == nil || s.workspace == "" {
+	if s.workspace == "" {
 		return inputs
 	}
 	if given := inputs.Get(r.workspace.JSONName()); given.IsString() && given.AsString() != "" {
@@ -33,9 +33,6 @@ func (s *server) madeIn(r *resource, inputs property.Map) property.Map {
 // is in, else the one its create was sent to. "" = none named, which the API takes for the only
 // workspace the token reaches, as a state from before workspaces has it.
 func workspaceOf(r *resource, state property.Map) string {
-	if r.workspace == nil {
-		return ""
-	}
 	for _, field := range []protoreflect.FieldDescriptor{r.located, r.workspace} {
 		if value := state.Get(field.JSONName()); value.IsString() && value.AsString() != "" {
 			return value.AsString()
@@ -89,7 +86,7 @@ func (s *server) runFor(ctx context.Context, r *resource, id string, state prope
 // then keeps the resource as it was, and never forgets it for a workspace's refusal.
 func (s *server) follow(ctx context.Context, r *resource, id string, state property.Map, err error) (property.Map, error) {
 	to := movedTo(err, r.id.Name(), id)
-	if r.same == nil || to == "" {
+	if to == "" {
 		return property.Map{}, err
 	}
 
@@ -155,7 +152,7 @@ func unheld(r *resource, id, to string, state property.Map, err error) error {
 // says; "" = it says no such thing.
 func movedTo(err error, idField protoreflect.Name, id string) string {
 	var refused *connect.Error
-	if movedDetail == nil || !errors.As(err, &refused) || refused.Code() != connect.CodeFailedPrecondition {
+	if !errors.As(err, &refused) || refused.Code() != connect.CodeFailedPrecondition {
 		return ""
 	}
 	fields := movedDetail.Fields()

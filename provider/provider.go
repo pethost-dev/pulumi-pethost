@@ -165,9 +165,6 @@ func (s *server) diff(ctx context.Context, req p.DiffRequest) (p.DiffResponse, e
 // no move; nor is a name of the one it is in, which the API says by reading the resource in the
 // workspace named (sameWorkspace), as `workspace` = its name once a move took it there.
 func (s *server) movedWorkspace(ctx context.Context, r *resource, id string, before, state, after property.Map) error {
-	if r.workspace == nil {
-		return nil
-	}
 	key := r.workspace.JSONName()
 	is := after.Get(key)
 	if !is.IsString() || is.AsString() == "" || is.Equals(before.Get(key)) || is.Equals(state.Get(key)) {
@@ -192,10 +189,8 @@ func (s *server) sameWorkspace(ctx context.Context, r *resource, id, named, in s
 	if err != nil {
 		return false
 	}
-	if r.same != nil {
-		if held := state.Get(r.same.JSONName()); held.IsString() && held.AsString() != "" {
-			return outputs.Get(r.same.JSONName()).Equals(held)
-		}
+	if held := state.Get(r.same.JSONName()); held.IsString() && held.AsString() != "" {
+		return outputs.Get(r.same.JSONName()).Equals(held)
 	}
 	located := outputs.Get(r.located.JSONName())
 	return located.IsString() && located.AsString() == in
